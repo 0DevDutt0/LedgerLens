@@ -1,0 +1,13 @@
+# LedgerLens phase 00 pins (approved 2026-12-02).
+# Regenerate requirements.lock with uv; see docs/superpowers/plans/2026-12-02-ledgerlens-phase-00-plan.md (Task 7).
+torch==2.14.1+cu130
+torchvision==0.29.1+cu130
+transformers==5.25.1
+peft==0.22.0
+accelerate==1.16.0
+pytest==9.2.0
+hypothesis==6.170.27
+# Phase 01 pins (approved 2026-12-03)
+pydantic==2.14.4
+pillow==13.0.0
+reportlab==5.1.3

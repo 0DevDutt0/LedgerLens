@@ -1,0 +1,35 @@
+# Virtual environments. /LedgerLens/ is the existing venv; /.venv/ is reserved.
+/LedgerLens/
+/.venv/
+
+# Local evidence, logs and run outputs (never committed)
+/artifacts/
+/.playwright-mcp/
+/.superpowers/
+
+# Caches and build output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+/dist/
+/build/
+/node_modules/
+
+# Model weights and datasets (downloaded locally; never committed)
+*.safetensors
+*.gguf
+*.pt
+*.pth
+/data/
+/models/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json

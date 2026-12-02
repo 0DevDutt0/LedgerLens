@@ -1,0 +1,109 @@
+{
+  "claims": "Synthetic data only. No real-world accuracy claims.",
+  "dataset": "ledgerlens-synthetic-dev",
+  "generator_version_sha256": "a61c5b28b4c58b29096881361a678cf87e5e47458a3e0bf8005dfd55636498be",
+  "global_seed": "ledgerlens-dev-2026-12-03",
+  "licence": "CC-BY-4.0",
+  "manifest_version": 1,
+  "proportions": {
+    "calibration": 0.0967741935483871,
+    "train": 0.7741935483870968,
+    "validation": 0.12903225806451613
+  },
+  "real_documents": 0,
+  "source_id": "synthetic-ledgerlens",
+  "source_kind": "synthetic",
+  "splits": {
+    "calibration": {
+      "document_kinds": {
+        "gr": 50,
+        "invoice": 53,
+        "po": 48
+      },
+      "documents": 151,
+      "index_file": "manifests/index/dev_synthetic_calibration.jsonl",
+      "index_sha256": "e7007679d4d0c191c5b82f50b4c68de8ca2686f6015dea0383948fc67f21bb00",
+      "pages": 158,
+      "scenario_label_counts": {
+        "ambiguous_currency": 4,
+        "currency_mismatch": 2,
+        "duplicate_invoice": 2,
+        "missing_po_reference": 4,
+        "multiple_invoices": 6,
+        "multiple_receipts": 4,
+        "overbilling": 3,
+        "partial_receipt": 4,
+        "price_mismatch": 1,
+        "tax_error": 3,
+        "total_error": 2,
+        "unsupported_credit_note": 3,
+        "valid": 127
+      },
+      "transactions": 48,
+      "vendors": 48
+    },
+    "train": {
+      "document_kinds": {
+        "gr": 395,
+        "invoice": 423,
+        "po": 382
+      },
+      "documents": 1200,
+      "index_file": "manifests/index/dev_synthetic_train.jsonl",
+      "index_sha256": "0ea9ede3eca1f18511851255e1ce5fc715776fb8c7a06501886e572555c846a0",
+      "pages": 1314,
+      "scenario_label_counts": {
+        "ambiguous_currency": 24,
+        "currency_mismatch": 19,
+        "duplicate_invoice": 22,
+        "missing_po_reference": 27,
+        "multiple_invoices": 38,
+        "multiple_receipts": 26,
+        "overbilling": 20,
+        "partial_receipt": 13,
+        "price_mismatch": 15,
+        "tax_error": 23,
+        "total_error": 13,
+        "unsupported_credit_note": 19,
+        "valid": 1018
+      },
+      "transactions": 382,
+      "vendors": 382
+    },
+    "validation": {
+      "document_kinds": {
+        "gr": 68,
+        "invoice": 69,
+        "po": 65
+      },
+      "documents": 202,
+      "index_file": "manifests/index/dev_synthetic_validation.jsonl",
+      "index_sha256": "21d5d91da39b149dae71b821c3d09b915202574ed2b20d1bd1064d84264b4f6e",
+      "pages": 217,
+      "scenario_label_counts": {
+        "ambiguous_currency": 6,
+        "currency_mismatch": 5,
+        "duplicate_invoice": 1,
+        "missing_po_reference": 6,
+        "multiple_invoices": 6,
+        "multiple_receipts": 6,
+        "overbilling": 2,
+        "partial_receipt": 1,
+        "price_mismatch": 3,
+        "tax_error": 4,
+        "total_error": 4,
+        "unsupported_credit_note": 2,
+        "valid": 169
+      },
+      "transactions": 65,
+      "vendors": 65
+    }
+  },
+  "targets": {
+    "calibration": 150,
+    "train": 1200,
+    "validation": 200
+  },
+  "transactions_generated": 545,
+  "vendors_shared_across_splits": 0
+}
