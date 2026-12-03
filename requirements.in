@@ -11,3 +11,9 @@ hypothesis==6.170.27
 pydantic==2.14.4
 pillow==13.0.0
 reportlab==5.1.3
+# Phase 02 pins (plan Task 1; design D14). Model files are pinned in src/ledgerlens/ocr/pins.py.
+rapidocr==3.10.0
+onnxruntime==1.32.0
+pypdfium2==5.15.2
+scipy==1.18.1
+psutil==7.2.2

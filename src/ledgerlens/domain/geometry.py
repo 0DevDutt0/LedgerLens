@@ -14,8 +14,9 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-TransformKind = Literal["rotate90", "rotate180", "rotate270", "scale", "crop"]
-PARAMETER_COUNT = {"rotate90": 0, "rotate180": 0, "rotate270": 0, "scale": 2, "crop": 4}
+TransformKind = Literal["rotate90", "rotate180", "rotate270", "scale", "crop", "rotate_deg"]
+PARAMETER_COUNT = {"rotate90": 0, "rotate180": 0, "rotate270": 0, "scale": 2, "crop": 4, "rotate_deg": 1}
+MAX_SKEW_DEG = 15.0
 EDGE_TOLERANCE = 1e-9
 
 
@@ -56,6 +57,8 @@ class Transform(BaseModel):
             raise ValueError("scale factors must be positive")
         if self.kind == "crop" and any(value < 0 for value in self.params):
             raise ValueError("crop margins must be non-negative")
+        if self.kind == "rotate_deg" and abs(self.params[0]) > MAX_SKEW_DEG:
+            raise ValueError(f"rotate_deg is limited to {MAX_SKEW_DEG} degrees")
         return self
 
 
@@ -74,6 +77,8 @@ def _size_after(transform: Transform, width: float, height: float) -> tuple[floa
         return (height, width)
     if kind == "rotate180":
         return (width, height)
+    if kind == "rotate_deg":
+        return (width, height)
     if kind == "scale":
         return (width * transform.params[0], height * transform.params[1])
     left, top, right, bottom = transform.params
@@ -81,6 +86,20 @@ def _size_after(transform: Transform, width: float, height: float) -> tuple[floa
     if new_width <= 0 or new_height <= 0:
         raise ValueError("crop removes the whole page")
     return (new_width, new_height)
+
+
+def _rotate_about_centre(x: float, y: float, width: float, height: float, degrees: float) -> tuple[float, float]:
+    """Counter-clockwise turn on screen (y down) about the page centre, as PIL's rotate() does.
+
+    The page keeps its size, so content turned past the edge is cropped, as with PIL expand=False.
+    """
+    theta = math.radians(degrees)
+    centre_x, centre_y = width / 2.0, height / 2.0
+    dx, dy = x - centre_x, y - centre_y
+    return (
+        centre_x + dx * math.cos(theta) + dy * math.sin(theta),
+        centre_y - dx * math.sin(theta) + dy * math.cos(theta),
+    )
 
 
 def _point_forward(transform: Transform, x: float, y: float, width: float, height: float) -> tuple[float, float]:
@@ -91,6 +110,8 @@ def _point_forward(transform: Transform, x: float, y: float, width: float, heigh
         return (width - x, height - y)
     if kind == "rotate270":
         return (y, width - x)
+    if kind == "rotate_deg":
+        return _rotate_about_centre(x, y, width, height, transform.params[0])
     if kind == "scale":
         return (x * transform.params[0], y * transform.params[1])
     left, top = transform.params[0], transform.params[1]
@@ -106,6 +127,8 @@ def _point_inverse(transform: Transform, x: float, y: float, width: float, heigh
         return (width - x, height - y)
     if kind == "rotate270":
         return (width - y, x)
+    if kind == "rotate_deg":
+        return _rotate_about_centre(x, y, width, height, -transform.params[0])
     if kind == "scale":
         return (x / transform.params[0], y / transform.params[1])
     left, top = transform.params[0], transform.params[1]
