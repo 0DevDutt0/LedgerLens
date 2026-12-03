@@ -1,6 +1,8 @@
 # Phase 02 scoring rules
 
-Written 2026-12-03, before any phase 02 baseline run. Every rule below is implemented in `src/ledgerlens/eval/` and tested in `tests/phase02/test_scorer.py`. Changing a rule after a run needs a new receipt and a rerun of every affected baseline.
+Written 2026-12-03, before any phase 02 baseline run. Every rule above the section "FATURA truth" is implemented in `src/ledgerlens/eval/` and tested in `tests/phase02/test_scorer.py`. Changing a rule after a run needs a new receipt and a rerun of every affected baseline.
+
+**Amendment, 2026-12-03 (after the FATURA v1 and v2 runs).** The section "FATURA truth" was added after commit `810185c` and is not pre-registered. It documents the FATURA truth builder as it stood for the final v3 run. Rulings R31 and R32 changed that builder after the v1 and v2 runs (both superseded; see `docs/evaluation/phase02-baseline.md`), and R33 and R34 record its `$` and `AMOUNT_DUE` handling (rulings in `planning/receipts/02.md`). The builder is `fatura_truth_header` in `scripts/run_baseline.py`, tested in `tests/phase02/test_fatura_truth.py`. It is not in `src/ledgerlens/eval/`.
 
 ## Normalisation (`eval/normalize.py`)
 
@@ -65,6 +67,14 @@ Written 2026-12-03, before any phase 02 baseline run. Every rule below is implem
 ## Pre-registered ablation rule (design D12)
 
 Deskew is enabled only if, on the rotated ablation subset, mean line F1 rises by at least 0.01 and clean-subset line F1 falls by no more than 0.005. Otherwise deskew stays disabled and the report says `disabled: no measured gain`.
+
+## FATURA truth (phase 02 builder, `scripts/run_baseline.py`)
+
+- Only header fields with a mapped truth region are scored. The label map is phase 01's (`configs/fatura_label_map.json`); `AMOUNT_DUE` is not mapped to total. A document with no truth region for a field is unscored, so "extra" is structurally 0 on FATURA.
+- The truth value is the text after the printed label: the part after the last `:` or `#`. A closed list of label phrases without a separator, "Invoice number" and "INVOICE ID", is removed first (R31, R32).
+- Dates printed as `dd-Mon-yyyy` or `dd Mon yyyy` (abbreviated or full month name) are read for the truth. Other dates go through the extractor's date parser.
+- Money needs an explicit code from USD, EUR, GBP or TRY in the printed text. A bare `$` does not determine the currency, so the value is UNKNOWN and unscored (R21 applied to truth; R33).
+- Currency is not scored (R30).
 
 ## Datasets used for scoring
 

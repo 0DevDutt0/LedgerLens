@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -93,9 +94,30 @@ def load_documents(dataset: str, split: str, limit: int | None) -> list[dict]:
     return documents[:limit] if limit else documents
 
 
+PRINTED_DATE_FORMATS = ("%d-%b-%Y", "%d-%B-%Y", "%d %b %Y", "%d %B %Y")
+
+
+# Printed invoice-number labels found in FATURA truth text that carry no ':' or '#' separator.
+# The list is closed; "INVOICE #" is handled by the separator rule below.
+PRINTED_NUMBER_LABEL = re.compile(r"^(?:invoice\s+number|invoice\s+id)\s+", re.IGNORECASE)
+
+
+def _printed_value(raw: str) -> str:
+    """The value after a printed label: drop a known label phrase, then take the text after the last ':' or '#'."""
+    text = PRINTED_NUMBER_LABEL.sub("", raw.strip())
+    parts = re.split(r"[:#]", text)
+    return parts[-1].strip() if len(parts) > 1 else text.strip()
+
+
 def _fatura_value(field: str, raw: str) -> FieldValue:
-    text = raw.strip()
+    text = _printed_value(raw)
     if field in DATE_FIELDS:
+        for fmt in PRINTED_DATE_FORMATS:
+            try:
+                return FieldValue(state=FieldState.PRESENT, raw=text,
+                                  normalized=dt.datetime.strptime(text, fmt).date())
+            except ValueError:
+                continue
         return parse_date(text)
     if field in MONEY_FIELDS:
         embedded = [code for code in ("USD", "EUR", "GBP", "TRY") if code in text.split() or code in text]

@@ -96,3 +96,17 @@ def make_invoice_png(tmp_path: Path) -> Path:
     path = tmp_path / "invoice.png"
     image.save(path, format="PNG")
     return path
+
+
+def make_scanned_pdf(tmp_path: Path) -> Path:
+    """The invoice page rendered to pixels and saved as a PDF with no text layer, like a scanned page."""
+    import pypdfium2 as pdfium
+
+    pdf = pdfium.PdfDocument(str(make_invoice_pdf(tmp_path)))
+    try:
+        image = pdf[0].render(scale=150 / 72).to_pil().convert("RGB")
+    finally:
+        pdf.close()
+    path = tmp_path / "scanned.pdf"
+    image.save(path, format="PDF", resolution=150.0)
+    return path
