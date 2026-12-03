@@ -12,6 +12,7 @@
 ## Who may read it, and when
 
 - Only phase 13 (final evaluation) may open the documents or the index. Development code, scripts and tests must not reference the sealed path. `tests/phase01/test_locked_test.py` enforces this for `src/`, `scripts/` and `tests/`. The only allowed references are `scripts/generate_locked_test.py` and that test.
+- Exception: logged integrity checks, described in "Verifying integrity without reading content" and "Verifying the seed commitment" below. Each one needs its own access-log line before it runs.
 - Nothing is tuned on the locked test. Thresholds are frozen before it is opened (CONTRACTS C4). The freeze hash goes in the phase 13 receipt.
 
 ## Each access is logged
@@ -25,6 +26,31 @@ Retire it and report the reason. Generate a new locked test with a new seed unde
 ## Verifying integrity without reading content
 
 Compare the SHA-256 of `E:\ledgerlens-sealed\locked-index.jsonl` with `index_sha256` in the manifest. This reads the index, so log it as an access. Re-hashing documents is a read of sealed content, so it is also logged.
+
+## Verifying the seed commitment
+
+Log the access first. Then read `E:\ledgerlens-sealed\seed.txt` as UTF-8 text. The generator writes the seed with `write_text`, so the file ends with a newline (66 bytes on Windows: 64 hex characters plus CRLF). Strip the trailing newline, check that the remaining 64 characters are lowercase hex, and compare the SHA-256 of their UTF-8 bytes with `seed_commitment_sha256`. Print only the hashes and the match result, never the seed. The check is kept in this document, not as a committed script, so that no development module references the sealed path. Run it from the repository root with `LedgerLens\Scripts\python.exe -I -`, which reads the program from standard input. Each run is an access, so log one line per run.
+
+```python
+import hashlib, json, re
+from pathlib import Path
+sealed = Path('E:/ledgerlens-sealed')
+manifest = json.loads(Path('manifests/locked_test.json').read_text(encoding='utf-8'))
+raw = (sealed / 'seed.txt').read_bytes()
+seed_text = raw.decode('utf-8')
+seed = seed_text.rstrip('\r\n')
+print('seed_file_bytes', len(raw), 'ends_with_newline', seed_text.endswith(('\n', '\r\n')), 'is_64_hex', re.fullmatch(r'[0-9a-f]{64}', seed) is not None)
+seed_hash = hashlib.sha256(seed.encode('utf-8')).hexdigest()
+print('seed_commitment_computed', seed_hash)
+print('seed_commitment_manifest', manifest['seed_commitment_sha256'])
+print('seed_commitment_match', seed_hash == manifest['seed_commitment_sha256'])
+index_bytes = (sealed / 'locked-index.jsonl').read_bytes()
+index_hash = hashlib.sha256(index_bytes).hexdigest()
+print('index_bytes', len(index_bytes))
+print('index_sha256_computed', index_hash)
+print('index_sha256_manifest', manifest['index_sha256'])
+print('index_sha256_match', index_hash == manifest['index_sha256'])
+```
 
 ## Limits of this procedure
 
