@@ -18,6 +18,7 @@ similarity. A pair is accepted only at similarity >= ACCEPT_THRESHOLD (0.75).
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from datetime import date
 from decimal import Decimal
 from difflib import SequenceMatcher
 
@@ -37,6 +38,17 @@ DATE_FIELDS = frozenset({"document_date", "due_date"})
 MONEY_FIELDS = frozenset({"subtotal", "tax_total", "total"})
 
 
+def _as_date(value: object) -> date | None:
+    if isinstance(value, date):
+        return value
+    if isinstance(value, str):
+        try:
+            return date.fromisoformat(value)
+        except ValueError:
+            return None
+    return None
+
+
 def _values_equal(field: str, predicted: FieldValue, truth: FieldValue) -> bool:
     if field in IDENTIFIER_FIELDS:
         return norm_identifier(predicted.normalized) == norm_identifier(truth.normalized)
@@ -45,7 +57,10 @@ def _values_equal(field: str, predicted: FieldValue, truth: FieldValue) -> bool:
     if field == "currency":
         return predicted.normalized.upper() == truth.normalized.upper()
     if field in DATE_FIELDS:
-        return predicted.normalized == truth.normalized
+        # Ground-truth dates load from JSON as ISO strings and extracted dates are date objects, so both are
+        # coerced to a calendar date first. An unreadable value never matches (phase 03 fix; no phase 02 result changes).
+        left, right = _as_date(predicted.normalized), _as_date(truth.normalized)
+        return left is not None and left == right
     if field in MONEY_FIELDS:
         return (
             predicted.normalized.currency == truth.normalized.currency

@@ -61,7 +61,7 @@ class ExtractedDocument(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
     document_sha256: str = Field(pattern=SHA256_PATTERN)
-    route: Literal["native_text", "ocr", "none"]
+    route: Literal["native_text", "ocr", "vlm", "none"]
     kind: Literal["invoice", "po", "gr", "unknown"]
     header: Header
     lines: tuple[ExtractedLine, ...] = Field(default=(), max_length=MAX_LINES)
